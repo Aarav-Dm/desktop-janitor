@@ -1,0 +1,4 @@
+anthropic>=0.39.0
+pypdf>=4.0.0
+Pillow>=10.0.0
+rich>=13.0.0

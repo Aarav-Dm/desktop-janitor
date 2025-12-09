@@ -1,0 +1,26 @@
+INVOICE #INV-2025-1847
+
+Bill To:
+John Smith
+123 Main Street
+New York, NY 10001
+
+Invoice Date: November 10, 2025
+Due Date: December 10, 2025
+
+Description                          Amount
+-----------------------------------------
+Web Development Services            $3,500.00
+UI/UX Design                        $1,200.00
+Hosting (Annual)                      $299.00
+-----------------------------------------
+Subtotal                            $4,999.00
+Tax (8%)                              $399.92
+-----------------------------------------
+TOTAL DUE                           $5,398.92
+
+Payment Methods:
+- Bank Transfer: Account #1234567890
+- PayPal: payments@company.com
+
+Thank you for your business!

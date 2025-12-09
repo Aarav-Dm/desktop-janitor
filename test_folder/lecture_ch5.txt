@@ -1,0 +1,25 @@
+CS 301 - Data Structures
+Chapter 5: Binary Trees
+
+Professor Williams
+Fall 2025
+
+Binary Tree Properties:
+- Each node has at most 2 children
+- Left child < parent < right child (for BST)
+- Height h tree can have 2^(h+1) - 1 nodes max
+
+Traversal Methods:
+1. In-order: Left, Root, Right
+2. Pre-order: Root, Left, Right
+3. Post-order: Left, Right, Root
+
+Key Algorithms:
+- Insert: O(log n) average
+- Search: O(log n) average
+- Delete: O(log n) average
+
+Homework Due: November 25, 2025
+- Implement BST insert and delete
+- Write traversal functions
+- Analyze time complexity
