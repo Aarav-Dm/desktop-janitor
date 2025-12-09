@@ -16,7 +16,8 @@ PDF_EXTENSIONS = {".pdf"}
 DOCUMENT_EXTENSIONS = {".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt"}
 
 # Supported extensions for analysis
-SUPPORTED_EXTENSIONS = IMAGE_EXTENSIONS | TEXT_EXTENSIONS | PDF_EXTENSIONS
+OFFICE_EXTENSIONS = {".docx", ".xlsx", ".pptx"}
+SUPPORTED_EXTENSIONS = IMAGE_EXTENSIONS | TEXT_EXTENSIONS | PDF_EXTENSIONS | OFFICE_EXTENSIONS
 
 # Category mappings (Claude will suggest these)
 DEFAULT_CATEGORIES = [

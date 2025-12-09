@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Optional, Tuple
 
-from config import IMAGE_EXTENSIONS, TEXT_EXTENSIONS, PDF_EXTENSIONS, SUPPORTED_EXTENSIONS
+from config import IMAGE_EXTENSIONS, TEXT_EXTENSIONS, PDF_EXTENSIONS, OFFICE_EXTENSIONS, SUPPORTED_EXTENSIONS
 
 
 def get_file_extension(file_path: str) -> str:
@@ -29,6 +29,8 @@ def get_file_type(file_path: str) -> str:
         return "text"
     elif ext in PDF_EXTENSIONS:
         return "pdf"
+    elif ext in OFFICE_EXTENSIONS:
+        return "office"
     else:
         return "unknown"
 
@@ -113,6 +115,11 @@ def prepare_file_content(file_path: str) -> Tuple[str, Optional[str], Optional[s
 
     elif file_type == "pdf":
         content = extract_pdf_text(file_path)
+        return ("text", content, None)
+
+    elif file_type == "office":
+        from office_handlers import extract_office_text
+        content = extract_office_text(file_path)
         return ("text", content, None)
 
     else:

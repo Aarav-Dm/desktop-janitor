@@ -77,6 +77,71 @@ def print_banner():
         print(banner)
 
 
+def get_category_emoji(category: str) -> str:
+    """Get emoji based on file category."""
+    category_lower = category.lower()
+
+    # Finance categories
+    if "receipt" in category_lower:
+        return "🧾"
+    elif "invoice" in category_lower:
+        return "📃"
+    elif "statement" in category_lower or "finance" in category_lower:
+        return "💰"
+
+    # Work categories
+    elif "work" in category_lower and "document" in category_lower:
+        return "💼"
+    elif "presentation" in category_lower:
+        return "📊"
+
+    # Personal categories
+    elif "photo" in category_lower:
+        return "📸"
+    elif "personal" in category_lower:
+        return "👤"
+
+    # School categories
+    elif "assignment" in category_lower or "homework" in category_lower:
+        return "📝"
+    elif "notes" in category_lower or "school" in category_lower:
+        return "📚"
+
+    # Tech categories
+    elif "screenshot" in category_lower:
+        return "📷"
+    elif "installer" in category_lower:
+        return "💿"
+    elif "archive" in category_lower:
+        return "🗜️"
+
+    # Trash
+    elif "trash" in category_lower:
+        return "🗑️"
+
+    # Default
+    else:
+        return "📁"
+
+
+def get_operation_type(original_path: str, target_path: str, original_name: str, new_name: str) -> str:
+    """Determine if operation is Rename, Move, or Both."""
+    original_dir = str(Path(original_path).parent)
+    target_dir = str(Path(target_path).parent)
+
+    name_changed = original_name != new_name
+    location_changed = original_dir != target_dir
+
+    if name_changed and location_changed:
+        return "MOVE + RENAME"
+    elif location_changed:
+        return "MOVE"
+    elif name_changed:
+        return "RENAME"
+    else:
+        return "NO CHANGE"
+
+
 def print_file_info(filename: str, size: str, file_type: str):
     """Print information about the current file."""
     if RICH_AVAILABLE:
@@ -87,18 +152,37 @@ def print_file_info(filename: str, size: str, file_type: str):
         print(f"   Size: {size} | Type: {file_type}")
 
 
-def print_analysis(result: AnalysisResult, target_path: str):
-    """Print the analysis result."""
-    if RICH_AVAILABLE:
-        console.print(f"   [bold green]✨ Claude thinks:[/] {result.reasoning}")
-        console.print(f"   [bold yellow]📁 Category:[/] {result.category}")
-        console.print(f"   [bold magenta]📝 New name:[/] {result.new_name}")
-        console.print(f"   [bold blue]📍 Target:[/] {target_path}")
+def print_analysis(result: AnalysisResult, target_path: str, original_path: str, original_name: str):
+    """Print the analysis result with enhanced formatting."""
+    category_emoji = get_category_emoji(result.category)
+    operation_type = get_operation_type(original_path, target_path, original_name, result.new_name)
+
+    # Choose color for operation label
+    if "MOVE + RENAME" in operation_type:
+        op_color = "magenta"
+        op_emoji = "🔄"
+    elif "MOVE" in operation_type:
+        op_color = "blue"
+        op_emoji = "📤"
+    elif "RENAME" in operation_type:
+        op_color = "yellow"
+        op_emoji = "✏️"
     else:
-        print(f"   ✨ Claude thinks: {result.reasoning}")
-        print(f"   📁 Category: {result.category}")
+        op_color = "dim"
+        op_emoji = "➖"
+
+    if RICH_AVAILABLE:
+        console.print(f"   [bold green]✨ Analysis:[/] {result.reasoning}")
+        console.print(f"   [bold cyan]{category_emoji}  Category:[/] {result.category}")
+        console.print(f"   [bold yellow]📝 New name:[/] {result.new_name}")
+        console.print(f"   [bold blue]📍 Target location:[/] {target_path}")
+        console.print(f"   [bold {op_color}]{op_emoji}  Operation:[/] [{op_color}]{operation_type}[/{op_color}]")
+    else:
+        print(f"   ✨ Analysis: {result.reasoning}")
+        print(f"   {category_emoji}  Category: {result.category}")
         print(f"   📝 New name: {result.new_name}")
-        print(f"   📍 Target: {target_path}")
+        print(f"   📍 Target location: {target_path}")
+        print(f"   {op_emoji}  Operation: {operation_type}")
 
 
 def print_error(message: str):
@@ -323,7 +407,7 @@ def run_janitor(
 
         # Calculate target path
         target_file_path = output_path / result.category / result.new_name
-        print_analysis(result, str(target_file_path))
+        print_analysis(result, str(target_file_path), file_path, filename)
 
         # Confirm and execute
         if confirm_action(dry_run, auto_yes):
@@ -406,7 +490,9 @@ Environment:
 
     parser.add_argument(
         "target",
-        help="Directory to scan and organize"
+        nargs="?",
+        default=None,
+        help="Directory to scan and organize (not required with --gui)"
     )
 
     parser.add_argument(
@@ -438,7 +524,31 @@ Environment:
         help="Don't generate the summary report"
     )
 
+    parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="Launch the graphical user interface"
+    )
+
     args = parser.parse_args()
+
+    # Launch GUI if requested
+    if args.gui:
+        try:
+            from gui import main as gui_main
+            gui_main()
+            return
+        except ImportError as e:
+            print(f"❌ Error: GUI dependencies not installed: {e}")
+            print("\nInstall with: pip install Pillow")
+            sys.exit(1)
+
+    # Require target for CLI mode
+    if not args.target:
+        print("❌ Error: Please specify a target directory")
+        print("\nUsage: python janitor.py <folder> [options]")
+        print("       python janitor.py --gui")
+        sys.exit(1)
 
     # Check for API key
     if not os.environ.get("ANTHROPIC_API_KEY"):
